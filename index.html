@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pet Breed Classifier</title>
+  </head>
+  <body>
+    <h1>Pet Breed Classifier</h1>
+    <p>Upload a pet photo and I’ll ask the Hugging Face Space.</p>
+
+    <input type="file" id="fileInput" accept="image/*" />
+    <button id="predictBtn">Predict</button>
+
+    <pre id="output"></pre>
+
+    <!-- Simple ESM import via CDN -->
+    <script type="module">
+      import { Client } from "https://esm.run/@gradio/client";
+
+      const fileInput = document.getElementById("fileInput");
+      const predictBtn = document.getElementById("predictBtn");
+      const output = document.getElementById("output");
+
+      let clientPromise = Client.connect("LlewBach/fastai_pet_classifier");
+
+      predictBtn.addEventListener("click", async () => {
+        if (!fileInput.files[0]) {
+          output.textContent = "Please choose an image first.";
+          return;
+        }
+
+        output.textContent = "Calling model…";
+
+        const client = await clientPromise;
+        const file = fileInput.files[0];
+
+        const result = await client.predict("/predict", {
+          img: file, // matches the API “img” param
+        });
+
+        output.textContent = JSON.stringify(result.data, null, 2);
+      });
+    </script>
+  </body>
+</html>
